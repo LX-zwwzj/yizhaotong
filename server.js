@@ -6269,6 +6269,32 @@ route('POST', /^\/api\/browser\/close$/, () => {
   logline('[浏览器] 已关闭受控浏览器', 'info', '组件');
   return { ok: true, state: browserState() };
 });
+// 用系统默认浏览器打开招聘网站。不启动 ego，不扫码，不发招呼。总闸只挡受控浏览器。
+const SYSTEM_SITE = {
+  boss: 'https://www.zhipin.com/',
+  '58': 'https://employer.58.com/',
+  zhaopin: 'https://rd6.zhaopin.com/',
+  yupao: 'https://www.yupao.com/',
+};
+function openSystemBrowser(url) {
+  const { spawn } = require('child_process');
+  if (process.platform === 'win32') {
+    const child = spawn('cmd.exe', ['/c', 'start', '', url], { detached: true, stdio: 'ignore', windowsHide: true });
+    child.unref();
+    return;
+  }
+  const cmd = process.platform === 'darwin' ? 'open' : 'xdg-open';
+  const child = spawn(cmd, [url], { detached: true, stdio: 'ignore' });
+  child.unref();
+}
+route('POST', /^\/api\/browser\/system-open$/, async (m, req) => {
+  const body = (await readBody(req)) || {};
+  const pf = String(body.platform || '').trim();
+  const url = SYSTEM_SITE[pf];
+  if (!url) return [400, { ok: false, error: '这个平台没有可打开的网页' }];
+  openSystemBrowser(url);
+  return { ok: true, url, via: 'system' };
+});
 route('POST', /^\/api\/browser\/scan$/, async (m, req) => {
   if (bridgeWriteBlocked()) return [409, { ok: false, paused: true, error: 'bridge/PAUSED 仍在，不打开扫码页' }];
   const body = (await readBody(req)) || {};
@@ -9168,7 +9194,7 @@ route('PUT', /^\/api\/settings$/, async (m, req) => {
 
 /* §73 R3：手动报一次登录态（没接采集器时用）。和采集器共用同一个状态位，最后一次为准。 */
 route('POST', /^\/api\/platform-login\/report$/, async (m, req) => {
-  if (bridgeWriteBlocked()) return [409, { ok: false, paused: true, error: 'bridge/PAUSED 仍在，不记登录态' }];
+  // 总闸仍挡打招呼和受控浏览器。这一下只记「本人说已登录 / 未登录」，不打开网站，不发消息。
   const body = (await readBody(req)) || {};
   const id = String(body.platform || body.id || '').trim();
   const ok = body.ok;
@@ -9177,7 +9203,7 @@ route('POST', /^\/api\/platform-login\/report$/, async (m, req) => {
   const res = platLoginSave({ [id]: ok }, 'manual');
   if (!res.ok) return [400, res];
   saveDB();
-  return [200, { ok: true, login: res.login }];
+  return [200, { ok: true, paused: bridgeWriteBlocked(), sends: false, probes: false, login: res.login }];
 });
 /* §73 R4：静默时长三档可调（1–24 小时，默认 1 / 4 / 12）
    §74 S1：同一个接口还能改「登录态过期阈值」（按平台，1–72 小时，默认 BOSS 6 / 58 24 / 智联 24）；

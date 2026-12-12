@@ -5609,15 +5609,12 @@ function renderSetModal() {
     </div>
     <div class="sec-t mt16">还能开通的网站</div>
     <p class="hint">${restSites.length ? '这几个还可以开通：' + restSites.map((k) => '<span class="plat off">' + esc(siteName(k)) + '</span>').join(' ') + '。要用的话找运营开通，开通后重新登录就能用。' : '原版词表里的四个都已经选上了。'}<span class="muted">猎聘只作为历史数据来源留在库里，原版平台词表没有它，所以这一栏不列。</span></p>
-    <div class="sec-t mt16">招聘浏览器 ${bst.running ? '<span class="brow-live">● 受控浏览器在跑</span>' : '<span class="brow-off">○ 未启动</span>'}</div>
-    <div class="brow-summary${bst.running ? ' on' : ''}">
-      ${bst.running
-        ? `<span>进程 PID ${bst.pid} · CDP 端口 ${bst.cdpPort || 9333} · ${bst.headless ? '无头模式' : '有窗口'}</span>
-           <span class="brow-sum-acts">
-             ${sites.map((k) => '<button class="btn sm" data-act="brow-done" data-p="' + k + '">我已完成登录（' + esc(siteName(k)) + '）</button>').join('')}
-             <button class="btn sm" data-act="brow-close">关闭浏览器</button>
-           </span>`
-        : `<span>点〔打开浏览器〕会真启动一个独立的 ego 浏览器（独立配置目录、CDP 端口 ${bst.cdpPort || 9333}）；〔扫码登录〕会打开登录引导页。本项目不替你自动登录平台账号，扫码要本人在那个浏览器里完成。</span>`}
+    <div class="sec-t mt16">招聘浏览器 <span class="brow-off">○ 用系统浏览器</span></div>
+    <div class="brow-summary">
+      <span>点〔打开浏览器〕或〔扫码登录〕会用你平时的浏览器打开对应网站。扫完回到这里点〔我已完成登录〕。这里只记已登录或未登录，不自动登录，也不发招呼。</span>
+      <span class="brow-sum-acts">
+        ${sites.map((k) => '<button class="btn sm" data-act="brow-done" data-p="' + k + '">我已完成登录（' + esc(siteName(k)) + '）</button>').join('')}
+      </span>
     </div>
     ${sites.map((k) => browRow(k, siteName(k))).join('')}
     <p class="hint muted">登录态来自采集器上报、手动确认，或登录引导页完成后在本页点〔我已完成登录〕；它只记「已登录 / 未登录」，不保存平台账号密码。已按「在哪些网站上招人」显示对应行（含智联 / 鱼泡）。</p>
@@ -11319,33 +11316,15 @@ document.addEventListener('click', async (e) => {
     return;
   }
 
-  // §90 #3：横幅上的〔重新启动浏览器〕——真调启动接口，成功后立刻刷新横幅状态
-  if (act === 'brow-alert-retry') {
+  // 〔打开浏览器〕〔扫码登录〕用系统默认浏览器打开网站。不启动 ego，不自动登录。
+  if (act === 'brow-alert-retry' || act === 'brow-open' || act === 'brow-scan') {
+    const pf = act === 'brow-alert-retry' ? 'boss' : (t.dataset.p || 'boss');
+    const nm = pf === '58' ? '58招聘' : (pf === 'zhaopin' ? '智联招聘' : (pf === 'yupao' ? '鱼泡' : 'BOSS直聘'));
     t.disabled = true;
-    const headless = localStorage.getItem('yzt_browser_headless') === '1';
-    const r = await postSafe('/api/browser/open', { platform: 'boss', headless });
+    const r = await postSafe('/api/browser/system-open', { platform: pf });
     t.disabled = false;
-    if (!r.ok) toast(r.error || '还是没起来');
-    else toast('受控浏览器已重新启动（PID ' + ((r.state && r.state.pid) || 0) + '）');
-    await refreshBrowserAlert();
-    return;
-  }
-  // §88 W2：〔打开浏览器〕〔扫码登录〕真接后端受控浏览器进程，不再只是跳页 + 提示
-  if (act === 'brow-open' || act === 'brow-scan') {
-    const pf = t.dataset.p || 'boss';
-    const nm = pf === '58' ? '58招聘' : (pf === 'zhaopin' ? '智联招聘' : 'BOSS直聘');
-    const isScan = act === 'brow-scan';
-    t.disabled = true;
-    // 默认弹真窗口（对齐原版「打开浏览器」）；回归脚本可置 localStorage 标志走无头，避免打扰桌面
-    const headless = localStorage.getItem('yzt_browser_headless') === '1';
-    const r = await postSafe(isScan ? '/api/browser/scan' : '/api/browser/open', { platform: pf, headless });
-    t.disabled = false;
-    if (!r.ok) { toast(r.error || '浏览器没起来'); return; }
-    S.browser = r.state || null;
-    toast(isScan
-      ? nm + ' 的受控浏览器已打开登录引导页（PID ' + ((r.state && r.state.pid) || 0) + '）；本人扫码后回来点〔我已完成登录〕'
-      : nm + ' 的受控浏览器已启动（PID ' + ((r.state && r.state.pid) || 0) + ' · CDP ' + ((r.state && r.state.cdpPort) || 9333) + '）');
-    await render();
+    if (!r.ok) { toast(r.error || '浏览器没打开', 'warn'); return; }
+    toast('已用你自己的浏览器打开' + nm + '。不会自动登录，扫码请在那个窗口里完成。');
     return;
   }
   if (act === 'brow-close') {
@@ -11361,7 +11340,8 @@ document.addEventListener('click', async (e) => {
     const r = await postSafe('/api/platform-login/report', { platform: pf, ok: true });
     if (!r.ok) { toast(r.error); return; }
     try { S.rt = await api.get('/api/runtime'); S.browser = await api.get('/api/browser/status'); } catch (e) { /* 忽略 */ }
-    toast((pf === '58' ? '58招聘' : 'BOSS直聘') + ' 已记为「已登录」，组件状态已刷新');
+    const doneName = pf === '58' ? '58招聘' : (pf === 'zhaopin' ? '智联招聘' : (pf === 'yupao' ? '鱼泡' : 'BOSS直聘'));
+    toast(doneName + ' 已记为「已登录」。没有发招呼。');
     await render();
     return;
   }
