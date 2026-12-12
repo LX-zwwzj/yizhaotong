@@ -25,7 +25,7 @@ const PORT = Number(process.env.PORT || 8799);
 // 绑定地址提到模块级：请求入口的 Host 校验（防 DNS rebinding）也要用
 const BIND_HOST = process.env.HOST || '127.0.0.1';
 // 版本号写死在代码里：这个复刻没有发布流水线，版本号就是「这份代码是哪一版」的记号。
-const APP_VERSION = '2.25.161';
+const APP_VERSION = '2.25.165';
 const APP_BUILT = '2026-11-29';
 const STARTED_AT = Date.now();
 
@@ -11556,6 +11556,12 @@ function hostingRuntimeView(input) {
       line: 'reply ▶ 1 conv(s) (fresh=' + fresh + ', stale=' + stale + ')',
     };
   }
+  if (q.scene === 'queue-wait-65') {
+    return { ...base, message: '20:43 那一轮来信队列已等 65 分钟，待处理仍是 8 个，都在 10 分钟到 2 小时。这里不打开会话。' };
+  }
+  if (q.scene === 'queue-wait-70') {
+    return { ...base, message: '20:48 那一轮来信队列已等 70 分钟，待处理仍是 8 个，都在 10 分钟到 2 小时。这里不打开会话。' };
+  }
   if (q.scene === 'queue-newest') {
     const pending = n(q.pending);
     const fresh = n(q.fresh);
@@ -11598,6 +11604,9 @@ function hostingRuntimeView(input) {
   if (q.scene === 'greet-glance') {
     return { ...base, every: 10, message: '招呼循环大约每 10 分钟看一眼。21:03 这一眼窗口内没有可招呼的岗位，不打开平台。' };
   }
+  if (q.scene === 'greet-glance-prior') {
+    return { ...base, every: 10, message: '20:53 那一眼同样没有可招呼的岗位，和 21:03 隔了大约 10 分钟。不打开平台。' };
+  }
   if (q.scene === 'hold-keeps') {
     return { ...base, message: '收件箱 ' + n(q.count) + ' 条挂起已放开，已挂 ' + n(q.held) + ' 分钟，尝试 ' + n(q.attempts) + ' 次。这不撤登录退避，也不开始回复。这里不打开会话。' };
   }
@@ -11609,6 +11618,9 @@ function hostingRuntimeView(input) {
   }
   if (q.scene === 'unpark-idle') {
     return { ...base, message: '空闲捎带取出 7 个，还停着 193 个。随后只归档，不触发回复。这里不打开会话。' };
+  }
+  if (q.scene === 'unpark-archived') {
+    return { ...base, message: '捎带取出之后，来信队列是 7 个待处理会话。这 7 封只归档，待处理从 61 收到 54。不触发回复。这里不打开会话。' };
   }
   if (q.scene === 'minute-open') {
     return { ...base, message: '这一分钟 ' + n(q.windowSec) + ' 秒里只有打开会话 ' + n(q.open) + ' 次、失败 ' + n(q.openFail) + ' 次，没有发消息。汇总晚于那次失败写下。这里不补发。' };
