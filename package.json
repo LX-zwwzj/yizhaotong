@@ -1,0 +1,18 @@
+{
+  "name": "yizhaotong",
+  "version": "2.25.161",
+  "private": true,
+  "description": "亿招通招聘工作台 —— 零依赖原生前端 + Node.js 后端；设置 DATABASE_URL 即进入团队版（PostgreSQL 共享存储、强制登录、多用户角色）。",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "pg": "^8.23.1",
+    "playwright": "^1.65.1",
+    "playwright-core": "^1.65.1"
+  }
+}
