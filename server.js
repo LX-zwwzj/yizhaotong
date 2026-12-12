@@ -25,7 +25,7 @@ const PORT = Number(process.env.PORT || 8799);
 // 绑定地址提到模块级：请求入口的 Host 校验（防 DNS rebinding）也要用
 const BIND_HOST = process.env.HOST || '127.0.0.1';
 // 版本号写死在代码里：这个复刻没有发布流水线，版本号就是「这份代码是哪一版」的记号。
-const APP_VERSION = '2.25.165';
+const APP_VERSION = '2.25.166';
 const APP_BUILT = '2026-11-29';
 const STARTED_AT = Date.now();
 
