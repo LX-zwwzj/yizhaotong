@@ -15,7 +15,7 @@ if not errorlevel 1 (
   exit /b 0
 )
 start "" http://127.0.0.1:8799
-echo Yizhaotong 2.25.166
+echo Yizhaotong 2.25.169
 echo Browser: http://127.0.0.1:8799
 echo Close this window to stop.
 node server.js

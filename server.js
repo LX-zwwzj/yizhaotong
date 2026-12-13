@@ -25,7 +25,7 @@ const PORT = Number(process.env.PORT || 8799);
 // 绑定地址提到模块级：请求入口的 Host 校验（防 DNS rebinding）也要用
 const BIND_HOST = process.env.HOST || '127.0.0.1';
 // 版本号写死在代码里：这个复刻没有发布流水线，版本号就是「这份代码是哪一版」的记号。
-const APP_VERSION = '2.25.166';
+const APP_VERSION = '2.25.169';
 const APP_BUILT = '2026-11-29';
 const STARTED_AT = Date.now();
 
@@ -11606,6 +11606,15 @@ function hostingRuntimeView(input) {
   }
   if (q.scene === 'greet-glance-prior') {
     return { ...base, every: 10, message: '20:53 那一眼同样没有可招呼的岗位，和 21:03 隔了大约 10 分钟。不打开平台。' };
+  }
+  if (q.scene === 'greet-glance-2043') {
+    return { ...base, every: 10, message: '20:43 那一眼同样没有可招呼的岗位，和 20:53 隔了大约 10 分钟。不打开平台。' };
+  }
+  if (q.scene === 'greet-glance-2033') {
+    return { ...base, every: 10, message: '20:33 那一眼同样没有可招呼的岗位，和 20:43 隔了大约 10 分钟。不打开平台。' };
+  }
+  if (q.scene === 'greet-glance-2023') {
+    return { ...base, every: 10, message: '20:23 那一眼同样没有可招呼的岗位，和 20:33 隔了大约 10 分钟。不打开平台。' };
   }
   if (q.scene === 'hold-keeps') {
     return { ...base, message: '收件箱 ' + n(q.count) + ' 条挂起已放开，已挂 ' + n(q.held) + ' 分钟，尝试 ' + n(q.attempts) + ' 次。这不撤登录退避，也不开始回复。这里不打开会话。' };

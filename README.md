@@ -1,10 +1,10 @@
-# 亿招通 2.25.166
+# 亿招通 2.25.169
 
 招聘工作台的本机演示版。不含公司正在使用的候选人库。
 
 ## 下载安装
 
-下载安装包 [Yizhaotong-Setup-2.25.166.exe](https://github.com/LX-zwwzj/yizhaotong/releases/download/v2.25.166/Yizhaotong-Setup-2.25.166.exe)，双击安装。不需要另外安装 Node.js。
+下载安装包 [Yizhaotong-Setup-2.25.169.exe](https://github.com/LX-zwwzj/yizhaotong/releases/download/v2.25.169/Yizhaotong-Setup-2.25.169.exe)，双击安装。不需要另外安装 Node.js。
 
 装好后，桌面上会出现「亿招通」。双击它，浏览器打开 http://127.0.0.1:8799 。关掉黑色窗口即停止。
 
